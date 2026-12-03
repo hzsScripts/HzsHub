@@ -5,7 +5,7 @@
 **O melhor hub de scripts para Roblox com desempenho, segurança e atualizações constantes.**
 
 ![Status](https://img.shields.io/badge/Status-Online-brightgreen?style=for-the-badge&logo=roblox)
-![Versão](https://img.shields.io/badge/Versão-1.0.0-blue?style=for-the-badge)
+![Versão](https://img.shields.io/badge/Versão-v2.0.1-blue?style=for-the-badge)
 ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white)
 ![Luau](https://img.shields.io/badge/Luau-00A2FF?style=for-the-badge&logo=roblox&logoColor=white)
 
