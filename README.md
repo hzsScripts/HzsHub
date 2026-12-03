@@ -18,7 +18,7 @@
 
 ---
 
-## 📜 Loadstring (Copiar Script)
+## 📜 Copiar Script
 
 Clique no ícone de **copiar** no canto superior direito da caixa abaixo para pegar o script e executá-lo no seu executor:
 
@@ -53,13 +53,13 @@ Confira abaixo os jogos atualmente disponíveis no **Hzs Hub** e o status de cad
 
 ## 🔗 Links Úteis
 
-- 📂 **Repositório Oficial:** [github.com/hzsScripts/HzsHub](https://github.com/hzsScripts/HzsHub/)
+- 📂 **Repositório:** [github.com/hzsScripts/HzsHub](https://github.com/hzsScripts/HzsHub/)
 - 💬 **Comunidade no Discord:** [Entrar no Servidor](https://discord.gg/AQTeDvDSw7)
 
 ---
 
 <div align="center">
 
-Desenvolvido por **Nzx** • Equipe **Hzs Scripts** 💜
+Desenvolvido por **Nzx** Equipe **Hzs Scripts** 💜
 
 </div>
