@@ -6,7 +6,13 @@
 
 ![Status](https://img.shields.io/badge/Status-Online-brightgreen?style=for-the-badge&logo=roblox)
 ![Versão](https://img.shields.io/badge/Versão-1.0.0-blue?style=for-the-badge)
-![Luau](https://img.shields.io/badge/Linguagem-Luau-2C2D72?style=for-the-badge&logo=lua)
+![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white)
+![Luau](https://img.shields.io/badge/Luau-00A2FF?style=for-the-badge&logo=roblox&logoColor=white)
+
+<br>
+
+[![GitHub](https://img.shields.io/badge/Repositório_Oficial-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/hzsScripts/HzsHub/)
+[![Discord](https://img.shields.io/badge/Entrar_no_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/AQTeDvDSw7)
 
 </div>
 
@@ -39,14 +45,21 @@ Confira abaixo os jogos atualmente disponíveis no **Hzs Hub** e o status de cad
 ## ✨ Recursos Principais
 
 - 🚀 **Execução Rápida:** Carregamento leve sem quedas de FPS.
-- 🛡️ **Anti-Ban / Otimizado:** Scripts feitos para rodar de forma fluida.
+- 🛡️ **Otimizado:** Scripts feitos em Lua/Luau para rodar de forma fluida.
 - 🎨 **Interface Moderna:** Menu intuitivo e fácil de navegar.
 - 🔄 **Auto-Update:** Sempre atualizado automaticamente através do Loadstring principal.
 
 ---
 
+## 🔗 Links Úteis
+
+- 📂 **Repositório Oficial:** [github.com/hzsScripts/HzsHub](https://github.com/hzsScripts/HzsHub/)
+- 💬 **Comunidade no Discord:** [Entrar no Servidor](https://discord.gg/AQTeDvDSw7)
+
+---
+
 <div align="center">
 
-Feito com 💜 pela equipe **Hzs Scripts**
+Desenvolvido por **Nzx** • Equipe **Hzs Scripts** 💜
 
 </div>
