@@ -2,7 +2,7 @@
 
 # ⚡ Hzs Hub & NxC Hub ⚡
 
-**O melhores scripts para Roblox com desempenho, segurança e atualizações constantes.**
+**Os melhores scripts para Roblox com desempenho, segurança e atualizações constantes.**
 
 ![Status](https://img.shields.io/badge/Status-Online-brightgreen?style=for-the-badge&logo=roblox)
 ![Versão](https://img.shields.io/badge/Versão-v2.0.1-blue?style=for-the-badge)
@@ -42,7 +42,8 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/ref
 | :--- | :--- | :--- |
 | 🏡 **Brookhaven RP** | Padrão | 🟢 **Online** |
 | 🌐 **Universal** | **Pago (VIP)** | 🟢 **Online** |
-| 🌐 **Universal** |  **Free** | 🟢 **Online** |
+| 🌐 **Universal** | **Free** | 🟢 **Online** |
+| 🔍 **Server Finder** | Padrão | 🔴 **Off** |
 | 🏴‍☠️ **Blox Fruits** | Em desenvolvimento | 🟡 **Em Breve** |
 | 🌲 **99 Nights In The Forest** | Em desenvolvimento | 🟡 **Em Breve** |
 
