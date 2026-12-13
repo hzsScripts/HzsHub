@@ -745,14 +745,28 @@ function NzxLib:CreateWindow(o)
 		self.Clock += dt
 		self.FPS = self.FPS * .9 + (1 / math.max(dt, 1e-3)) * .1
 		local vp = root.AbsoluteSize; if vp.X < 1 or vp.Y < 1 then return end
-		local s = math.max(.3, math.min(self.ScaleValue, (vp.X - 20) / self.W, (vp.Y - 20) / self.H)); fit.Scale = s
-		local mx, my = math.max(0, vp.X / 2 - self.W * s / 2 - 4), math.max(0, vp.Y / 2 - self.H * s / 2 - 4)
-		self.Offset = Vector2.new(math.clamp(self.Offset.X, -mx, mx), math.clamp(self.Offset.Y, -my, my))
-		holder.Position = UDim2.new(.5, self.Offset.X, .5, self.Offset.Y)
-		local pw = pill.AbsoluteSize.X / math.max(P.PillScale.Scale, .01)
-		if pw > 0 then self.PillFit = math.min(1, (vp.X - 16) / pw) end
-		self.PillPress += (self.PillTarget - self.PillPress) * math.min(1, dt * 14)
-		P.PillScale.Scale = self.PillFit * self.PillPress
+		if self.Holder.Visible then
+			local s = math.max(.3, math.min(self.ScaleValue, (vp.X - 20) / self.W, (vp.Y - 20) / self.H))
+			if s ~= fit.Scale then fit.Scale = s end
+			local mx, my = math.max(0, vp.X / 2 - self.W * s / 2 - 4), math.max(0, vp.Y / 2 - self.H * s / 2 - 4)
+			local ox, oy = math.clamp(self.Offset.X, -mx, mx), math.clamp(self.Offset.Y, -my, my)
+			if ox ~= self.Offset.X or oy ~= self.Offset.Y then self.Offset = Vector2.new(ox, oy) end
+			if ox ~= self.LastOffsetX or oy ~= self.LastOffsetY then
+				self.LastOffsetX, self.LastOffsetY = ox, oy
+				holder.Position = UDim2.new(.5, ox, .5, oy)
+			end
+		end
+		if pill.Visible then
+			local pw = pill.AbsoluteSize.X / math.max(P.PillScale.Scale, .01)
+			if pw > 0 then self.PillFit = math.min(1, (vp.X - 16) / pw) end
+			if math.abs(self.PillTarget - self.PillPress) > .001 then
+				self.PillPress += (self.PillTarget - self.PillPress) * math.min(1, dt * 14)
+			else
+				self.PillPress = self.PillTarget
+			end
+			local ps = self.PillFit * self.PillPress
+			if math.abs(ps - P.PillScale.Scale) > .0005 then P.PillScale.Scale = ps end
+		end
 		for i, f in ipairs(self.Tickers) do f(dt, self.Clock) end
 		self.Acc += dt
 		if self.Acc >= .5 then self.Acc = 0; for i, f in ipairs(self.Slow) do f() end end
@@ -779,33 +793,55 @@ function Window:PlayIntro(intro, o)
 	local oldIntro = self.Gui.Parent:FindFirstChild('NzxLibIntro'); if oldIntro then oldIntro:Destroy() end
 	local introGui = new('ScreenGui', {Name = 'NzxLibIntro', ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 1000, ZIndexBehavior = E.ZIndexBehavior.Sibling}, self.Gui.Parent)
 	pcall(function() introGui.ScreenInsets = E.ScreenInsets.None end)
-	local screen = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Black, BackgroundTransparency = 1, BorderSizePixel = 0}, introGui)
+	local screen = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0}, introGui)
+	new('UIGradient', {Rotation = 90, Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(6, 6, 6)),
+		ColorSequenceKeypoint.new(.5, Color3.fromRGB(22, 22, 22)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 6, 6)),
+	})}, screen)
 	new('TextButton', {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = '', AutoButtonColor = false}, screen)
-	local box = new('CanvasGroup', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, .5, 10), Size = pos(280, 170), BackgroundTransparency = 1, GroupTransparency = 1}, screen)
+	local box = new('CanvasGroup', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, .5, 10), Size = pos(280, 180), BackgroundTransparency = 1, GroupTransparency = 1}, screen)
 	local sc = new('UIScale', {Scale = .9}, box)
 
+	local wave = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, 0, 32), Size = pos(64, 64), BackgroundTransparency = 1}, box)
+	circle(wave)
+	local waveStroke = new('UIStroke', {Color = T.Text, Transparency = 1, Thickness = 1}, wave)
 	local ring = new('Frame', {AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 0), Size = pos(64, 64), BackgroundColor3 = T.Text, BackgroundTransparency = .92, BorderSizePixel = 0}, box)
 	circle(ring); stroke(ring, .7)
+	local ringScale = new('UIScale', {Scale = .6}, ring)
+	local orbit = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = pos(78, 78), BackgroundTransparency = 1}, ring)
+	local orbitDot = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, 0), Size = pos(6, 6), BackgroundColor3 = T.Text, BorderSizePixel = 0}, orbit)
+	circle(orbitDot)
 	local logo = img(ring, intro.Icon or (o and o.Icon) or 'sparkles', 30, T.Text, {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5)})
-	label(box, intro.Title or self.TitleText, 22, T.Text, true, {Position = pos(0, 76), Size = UDim2.new(1, 0, 0, 28), TextXAlignment = E.TextXAlignment.Center})
-	label(box, intro.SubTitle or self.SubText, 11, T.Muted, false, {Position = pos(0, 104), Size = UDim2.new(1, 0, 0, 16), TextXAlignment = E.TextXAlignment.Center})
-	local track = new('Frame', {AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 136), Size = pos(180, 4), BackgroundColor3 = T.Off, BorderSizePixel = 0}, box)
+	local title = label(box, intro.Title or self.TitleText, 22, T.Text, true, {Position = pos(0, 84), Size = UDim2.new(1, 0, 0, 28), TextXAlignment = E.TextXAlignment.Center, TextTransparency = 1})
+	local sub = label(box, intro.SubTitle or self.SubText, 11, T.Muted, false, {Position = pos(0, 112), Size = UDim2.new(1, 0, 0, 16), TextXAlignment = E.TextXAlignment.Center, TextTransparency = 1})
+	local track = new('Frame', {AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 144), Size = pos(180, 4), BackgroundColor3 = T.Off, BorderSizePixel = 0}, box)
 	round(track, 2)
 	local fill = new('Frame', {Size = UDim2.fromScale(0, 1), BackgroundColor3 = T.Text, BorderSizePixel = 0}, track)
 	round(fill, 2)
+	local shine = new('Frame', {AnchorPoint = Vector2.new(1, .5), Position = UDim2.fromScale(1, .5), Size = pos(10, 10), BackgroundColor3 = T.Text, BackgroundTransparency = .6, BorderSizePixel = 0}, fill)
+	circle(shine)
 	local loadingText = intro.Text or 'Carregando...'
-	local status = label(box, loadingText .. ' 0%', 10, T.Muted, false, {Position = pos(0, 148), Size = UDim2.new(1, 0, 0, 14), TextXAlignment = E.TextXAlignment.Center})
+	local status = label(box, loadingText .. ' 0%', 10, T.Muted, false, {Position = pos(0, 158), Size = UDim2.new(1, 0, 0, 14), TextXAlignment = E.TextXAlignment.Center})
 
 	task.spawn(function()
 		local duration = intro.Duration or 1.8
 		tween(screen, .4, {BackgroundTransparency = 0})
 		tween(box, .5, {GroupTransparency = 0, Position = UDim2.fromScale(.5, .5)})
 		tween(sc, .6, {Scale = 1})
+		tween(ringScale, .7, {Scale = 1}, BACK)
+		task.delay(.15, function() tween(title, .4, {TextTransparency = 0}) end)
+		task.delay(.3, function() tween(sub, .4, {TextTransparency = 0}) end)
 		task.spawn(function()
-			while screen.Parent do
-				tween(logo, .6, {Rotation = 15}, E.EasingStyle.Sine); task.wait(.6)
-				if not screen.Parent then break end
-				tween(logo, .6, {Rotation = -15}, E.EasingStyle.Sine); task.wait(.6)
+			local clock, lastWave = 0, -1
+			while introGui.Parent do
+				local dt = Run.RenderStepped:Wait()
+				clock += dt
+				orbit.Rotation = (clock * 220) % 360
+				logo.Rotation = math.sin(clock * 2) * 8
+				local cycle = (clock % 1.4) / 1.4
+				wave.Size = pos(64 + cycle * 46, 64 + cycle * 46)
+				waveStroke.Transparency = .4 + cycle * .6
 			end
 		end)
 		task.wait(.35)
@@ -822,7 +858,7 @@ function Window:PlayIntro(intro, o)
 		status.Text = loadingText .. ' 100%'
 		task.wait(.25)
 		status.Text = intro.DoneText or 'Pronto!'
-		tween(logo, .3, {Rotation = 0})
+		tween(ringScale, .35, {Scale = 1.15}, BACK)
 		task.wait(.3)
 		if self.Dead then introGui:Destroy(); return end
 		tween(box, .35, {GroupTransparency = 1, Position = UDim2.new(.5, 0, .5, -10)}, E.EasingStyle.Quint, E.EasingDirection.In)
@@ -883,11 +919,13 @@ function Window:SetOnline(v, message)
 	elseif not lock then P.Offline.Visible = false end
 end
 
-function Window:Tab(o)
+function Window:Tab(o, group)
 	o = norm(o)
 	local idx = #self.Tabs + 1
+	local order = o.Order or idx * 10
+	if group then group.Count += 1; order = o.Order or group.Count * 10 end
 	local btn = new('TextButton', {Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = T.Text, BackgroundTransparency = 1, Text = '', AutoButtonColor = false,
-		LayoutOrder = o.Order or idx * 10, Visible = o.Visible ~= false}, self.TabList)
+		LayoutOrder = order, Visible = o.Visible ~= false}, group and group.List or self.TabList)
 	round(btn, 9)
 	local bar = new('Frame', {AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 0, .5, 0), Size = pos(3, 0), BackgroundColor3 = T.Text, BorderSizePixel = 0}, btn); round(bar, 2)
 	local ic = img(btn, o.Icon or 'sparkles', 16, T.Muted, {Position = pos(12, 9)})
@@ -905,13 +943,53 @@ function Window:Tab(o)
 	function tab:SetTitle(s) tl.Text = s end
 	function tab:SetVisible(v)
 		btn.Visible = v and true or false
+		if self.Group then self.Group:Update() end
 		if not v and self.Window.Current == self then
 			for i, other in ipairs(self.Window.Tabs) do if other.TabButton.Visible then self.Window:SelectTab(other); break end end
 		end
 	end
+	tab.Group = group
 	table.insert(self.Tabs, tab)
+	if group then group:Update(true) end
 	if not self.Current and btn.Visible then self:SelectTab(tab) end
 	return tab
+end
+
+function Window:Section(o)
+	o = norm(o)
+	local frame = new('Frame', {Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, ClipsDescendants = true,
+		LayoutOrder = o.Order or (#self.Tabs + 1) * 10 - 5, Visible = o.Visible ~= false}, self.TabList)
+	local header = new('TextButton', {Size = UDim2.new(1, 0, 0, 26), BackgroundColor3 = T.Text, BackgroundTransparency = 1, Text = '', AutoButtonColor = false}, frame)
+	round(header, 8)
+	local tx = 10
+	if o.Icon then img(header, o.Icon, 12, T.Muted, {Position = pos(10, 7)}); tx = 28 end
+	local title = label(header, (o.Title or 'Grupo'):upper(), 10, T.Muted, true, {Position = pos(tx, 0), Size = UDim2.new(1, -tx - 28, 1, 0)})
+	local chev = img(header, 'next', 12, T.Muted, {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(1, -14, .5, 0), Rotation = 90})
+	local list = new('Frame', {Position = pos(0, 29), Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1}, frame)
+	vlist(list, 3)
+
+	local group = {Window = self, Frame = frame, List = list, Count = 0, Opened = o.Opened ~= false}
+	function group:Update(fast)
+		local n = 0
+		for i, child in ipairs(list:GetChildren()) do if child:IsA('TextButton') and child.Visible then n += 1 end end
+		local listH = n > 0 and n * 37 - 3 or 0
+		list.Size = UDim2.new(1, 0, 0, listH)
+		local h = (group.Opened and n > 0) and (29 + listH + 2) or 28
+		if fast then frame.Size = UDim2.new(1, 0, 0, h); chev.Rotation = group.Opened and 90 or 0
+		else
+			tween(frame, .35, {Size = UDim2.new(1, 0, 0, h)})
+			tween(chev, .3, {Rotation = group.Opened and 90 or 0})
+		end
+	end
+	function group:SetOpened(v) group.Opened = v and true or false; group:Update() end
+	function group:SetTitle(s) title.Text = s:upper() end
+	function group:SetVisible(v) frame.Visible = v and true or false end
+	function group:Tab(t) return self.Window:Tab(t, group) end
+	header.MouseEnter:Connect(function() tween(header, .2, {BackgroundTransparency = .96}) end)
+	header.MouseLeave:Connect(function() tween(header, .2, {BackgroundTransparency = 1}) end)
+	header.Activated:Connect(function() group:SetOpened(not group.Opened) end)
+	group:Update(true)
+	return group
 end
 
 function Window:SelectTab(tab)
