@@ -41,9 +41,9 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/ref
 | Jogo | Versão / Plano | Status |
 | :--- | :--- | :--- |
 | 🏡 **Brookhaven RP** | Padrão | 🟢 **Online** |
-| 🌐 **Universal** | **Pago (VIP)** | 🟢 **Online** |
+| 🌐 **Universal** | **(VIP)** | 🟢 **Online** |
 | 🌐 **Universal** | **Free** | 🟢 **Online** |
-| 🔍 **Server Finder** | Padrão | 🔴 **Off** |
+| 🔍 **Server Finder** | **Free** | 🔴 **Off** |
 | 🏴‍☠️ **Blox Fruits** | Em desenvolvimento | 🟡 **Em Breve** |
 | 🌲 **99 Nights In The Forest** | Em desenvolvimento | 🟡 **Em Breve** |
 
@@ -55,7 +55,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/ref
 
 ---
 
-## ✨ Recursos Principais
+## ✨ Recursos
 
 - 🚀 **Execução Rápida:** Carregamento leve e otimizado sem quedas de FPS.
 - 🛡️ **Estabilidade:** Scripts desenvolvidos em Lua/Luau para rodar de forma fluida.
