@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ Hzs Hub & NxC Hub ⚡
+# ⚡ Hzs Hub & NxC Hub 🔥
 
 **Os melhores scripts para Roblox com desempenho, segurança e atualizações constantes.**
 
@@ -73,6 +73,6 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/ref
 
 <div align="center">
 
-Desenvolvido por **Nzx** • Equipe **Hzs Scripts** 💜
+Desenvolvido por **Eo_Nzx** | Equipe **Hzs Scripts** 💜
 
 </div>
