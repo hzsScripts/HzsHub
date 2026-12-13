@@ -50,7 +50,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/ref
 
 | Jogo | Versão / Plano | Status |
 | :--- | :--- | :--- |
-| 🇧🇷 **Roube Um Brasil** | Padrão/Premium | 🟢 **Online** |
+| 🇧🇷 **Roube Um Brasil** | **Free/Premium** | 🟢 **Online** |
 
 ---
 
