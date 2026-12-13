@@ -776,7 +776,10 @@ function Window:PlayIntro(intro, o)
 	self.Holder.Visible = false
 	P.Pill.Visible = false
 
-	local screen = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Black, BackgroundTransparency = 1, ZIndex = 60}, self.Root)
+	local oldIntro = self.Gui.Parent:FindFirstChild('NzxLibIntro'); if oldIntro then oldIntro:Destroy() end
+	local introGui = new('ScreenGui', {Name = 'NzxLibIntro', ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 1000, ZIndexBehavior = E.ZIndexBehavior.Sibling}, self.Gui.Parent)
+	pcall(function() introGui.ScreenInsets = E.ScreenInsets.None end)
+	local screen = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Black, BackgroundTransparency = 1, BorderSizePixel = 0}, introGui)
 	new('TextButton', {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = '', AutoButtonColor = false}, screen)
 	local box = new('CanvasGroup', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, .5, 10), Size = pos(280, 170), BackgroundTransparency = 1, GroupTransparency = 1}, screen)
 	local sc = new('UIScale', {Scale = .9}, box)
@@ -790,11 +793,12 @@ function Window:PlayIntro(intro, o)
 	round(track, 2)
 	local fill = new('Frame', {Size = UDim2.fromScale(0, 1), BackgroundColor3 = T.Text, BorderSizePixel = 0}, track)
 	round(fill, 2)
-	local status = label(box, intro.Text or 'Carregando...', 10, T.Muted, false, {Position = pos(0, 148), Size = UDim2.new(1, 0, 0, 14), TextXAlignment = E.TextXAlignment.Center})
+	local loadingText = intro.Text or 'Carregando...'
+	local status = label(box, loadingText .. ' 0%', 10, T.Muted, false, {Position = pos(0, 148), Size = UDim2.new(1, 0, 0, 14), TextXAlignment = E.TextXAlignment.Center})
 
 	task.spawn(function()
 		local duration = intro.Duration or 1.8
-		tween(screen, .4, {BackgroundTransparency = .35})
+		tween(screen, .4, {BackgroundTransparency = 0})
 		tween(box, .5, {GroupTransparency = 0, Position = UDim2.fromScale(.5, .5)})
 		tween(sc, .6, {Scale = 1})
 		task.spawn(function()
@@ -805,12 +809,22 @@ function Window:PlayIntro(intro, o)
 			end
 		end)
 		task.wait(.35)
-		tween(fill, duration, {Size = UDim2.fromScale(1, 1)}, E.EasingStyle.Quad, E.EasingDirection.InOut)
-		task.wait(duration)
+		local begin = os.clock()
+		while true do
+			local a = math.clamp((os.clock() - begin) / duration, 0, 1)
+			local eased = TS:GetValue(a, E.EasingStyle.Quad, E.EasingDirection.InOut)
+			fill.Size = UDim2.fromScale(eased, 1)
+			status.Text = loadingText .. ' ' .. math.floor(eased * 100 + .5) .. '%'
+			if a >= 1 then break end
+			Run.RenderStepped:Wait()
+		end
+		fill.Size = UDim2.fromScale(1, 1)
+		status.Text = loadingText .. ' 100%'
+		task.wait(.25)
 		status.Text = intro.DoneText or 'Pronto!'
 		tween(logo, .3, {Rotation = 0})
 		task.wait(.3)
-		if self.Dead then return end
+		if self.Dead then introGui:Destroy(); return end
 		tween(box, .35, {GroupTransparency = 1, Position = UDim2.new(.5, 0, .5, -10)}, E.EasingStyle.Quint, E.EasingDirection.In)
 		tween(sc, .35, {Scale = 1.05}, E.EasingStyle.Quint, E.EasingDirection.In)
 		tween(screen, .4, {BackgroundTransparency = 1})
@@ -824,7 +838,7 @@ function Window:PlayIntro(intro, o)
 			if self.Current then self.Current:Replay() end
 		end
 		task.wait(.15)
-		screen:Destroy()
+		introGui:Destroy()
 		safe(intro.Callback)
 	end)
 end
