@@ -803,14 +803,9 @@ function Window:PlayIntro(intro, o)
 	local box = new('CanvasGroup', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, .5, 10), Size = pos(280, 220), BackgroundTransparency = 1, GroupTransparency = 1}, screen)
 	local sc = new('UIScale', {Scale = .9}, box)
 
-	local wave = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, 0, 72), Size = pos(64, 64), BackgroundTransparency = 1}, box)
-	circle(wave)
-	local waveStroke = new('UIStroke', {Color = T.Text, Transparency = 1, Thickness = 1}, wave)
 	local ring = new('Frame', {AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 40), Size = pos(64, 64), BackgroundColor3 = T.Text, BackgroundTransparency = .92, BorderSizePixel = 0}, box)
 	circle(ring); stroke(ring, .7)
-	local ringScale = new('UIScale', {Scale = .6}, ring)
-	local orbit = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = pos(78, 78), BackgroundTransparency = 1}, ring)
-	local orbitDot = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, 0), Size = pos(6, 6), BackgroundColor3 = T.Text, BorderSizePixel = 0}, orbit)
+	local orbitDot = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Size = pos(7, 7), BackgroundColor3 = T.Text, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5}, screen)
 	circle(orbitDot)
 	local logo = img(ring, intro.Icon or (o and o.Icon) or 'sparkles', 30, T.Text, {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5)})
 	local title = label(box, intro.Title or self.TitleText, 22, T.Text, true, {Position = pos(0, 124), Size = UDim2.new(1, 0, 0, 28), TextXAlignment = E.TextXAlignment.Center, TextTransparency = 1})
@@ -829,19 +824,18 @@ function Window:PlayIntro(intro, o)
 		tween(screen, .4, {BackgroundTransparency = 0})
 		tween(box, .5, {GroupTransparency = 0, Position = UDim2.fromScale(.5, .5)})
 		tween(sc, .6, {Scale = 1})
-		tween(ringScale, .7, {Scale = 1}, BACK)
 		task.delay(.15, function() tween(title, .4, {TextTransparency = 0}) end)
 		task.delay(.3, function() tween(sub, .4, {TextTransparency = 0}) end)
 		task.spawn(function()
-			local clock, lastWave = 0, -1
+			local clock = 0
 			while introGui.Parent do
 				local dt = Run.RenderStepped:Wait()
 				clock += dt
-				orbit.Rotation = (clock * 220) % 360
-				logo.Rotation = math.sin(clock * 2) * 8
-				local cycle = (clock % 1.4) / 1.4
-				wave.Size = pos(64 + cycle * 46, 64 + cycle * 46)
-				waveStroke.Transparency = .4 + cycle * .6
+				local angle = math.rad((clock * 220) % 360)
+				local center = ring.AbsolutePosition + ring.AbsoluteSize / 2 - screen.AbsolutePosition
+				local radius = ring.AbsoluteSize.X / 2 + 9
+				orbitDot.Position = UDim2.fromOffset(center.X + math.sin(angle) * radius, center.Y - math.cos(angle) * radius)
+				orbitDot.BackgroundTransparency = box.GroupTransparency
 			end
 		end)
 		task.wait(.35)
@@ -858,7 +852,6 @@ function Window:PlayIntro(intro, o)
 		status.Text = loadingText .. ' 100%'
 		task.wait(.25)
 		status.Text = intro.DoneText or 'Pronto!'
-		tween(ringScale, .35, {Scale = 1.15}, BACK)
 		task.wait(.3)
 		if self.Dead then introGui:Destroy(); return end
 		tween(box, .35, {GroupTransparency = 1, Position = UDim2.new(.5, 0, .5, -10)}, E.EasingStyle.Quint, E.EasingDirection.In)
