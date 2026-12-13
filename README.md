@@ -40,7 +40,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/ref
 
 | Jogo | Versão / Plano | Status |
 | :--- | :--- | :--- |
-| 🏡 **Brookhaven RP** | Padrão | 🟢 **Online** |
+| 🏡 **Brookhaven RP** | **Free/VIP** | 🟢 **Online** |
 | 🌐 **Universal** | **(VIP)** | 🟢 **Online** |
 | 🌐 **Universal** | **Free** | 🟢 **Online** |
 | 🔍 **Server Finder** | **Free** | 🔴 **Off** |
