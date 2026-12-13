@@ -1,8 +1,8 @@
 <div align="center">
 
-# ⚡ Hzs Hub ⚡
+# ⚡ Hzs Hub & NxC Hub ⚡
 
-**O melhor hub de scripts para Roblox com desempenho, segurança e atualizações constantes.**
+**O melhores scripts para Roblox com desempenho, segurança e atualizações constantes.**
 
 ![Status](https://img.shields.io/badge/Status-Online-brightgreen?style=for-the-badge&logo=roblox)
 ![Versão](https://img.shields.io/badge/Versão-v2.0.1-blue?style=for-the-badge)
@@ -18,48 +18,60 @@
 
 ---
 
-## 📜 Copiar Script
+## 📜 Copiar Scripts
 
-Clique no ícone de **copiar** no canto superior direito da caixa abaixo para pegar o script e executá-lo no seu executor:
+Clique no ícone de **copiar** no canto superior direito da caixa desejada para pegar o script e executá-lo no seu executor:
 
+### Hzs Hub
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/refs/heads/main/Loader/Loader.luau"))()
+```
+
+### NxC Hub
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/hzsScripts/HzsHub/refs/heads/main/Nxc/NxcHub.lua"))()
 ```
 
 ---
 
 ## 🎮 Jogos Suportados
 
-Confira abaixo os jogos atualmente disponíveis no **Hzs Hub** e o status de cada um:
+### ⚡ Hzs Hub
 
 | Jogo | Versão / Plano | Status |
 | :--- | :--- | :--- |
-| 🏡 **Brookhaven RP** | Padrão | 🟢 **Disponível** |
-| 🌐 **Universal** | 💎 **Pago (VIP)** | 🟢 **Disponível** |
-| 🌐 **Universal** | 🆓 **Free** | 🟢 **Disponível** |
+| 🏡 **Brookhaven RP** | Padrão | 🟢 **Online** |
+| 🌐 **Universal** | **Pago (VIP)** | 🟢 **Online** |
+| 🌐 **Universal** |  **Free** | 🟢 **Online** |
 | 🏴‍☠️ **Blox Fruits** | Em desenvolvimento | 🟡 **Em Breve** |
 | 🌲 **99 Nights In The Forest** | Em desenvolvimento | 🟡 **Em Breve** |
+
+### 🔥 NxC Hub
+
+| Jogo | Versão / Plano | Status |
+| :--- | :--- | :--- |
+| 🇧🇷 **Roube Um Brasil** | Padrão/Premium | 🟢 **Online** |
 
 ---
 
 ## ✨ Recursos Principais
 
-- 🚀 **Execução Rápida:** Carregamento leve sem quedas de FPS.
-- 🛡️ **Otimizado:** Scripts feitos em Lua/Luau para rodar de forma fluida.
-- 🎨 **Interface Moderna:** Menu intuitivo e fácil de navegar.
+- 🚀 **Execução Rápida:** Carregamento leve e otimizado sem quedas de FPS.
+- 🛡️ **Estabilidade:** Scripts desenvolvidos em Lua/Luau para rodar de forma fluida.
+- 🎨 **Interface Moderna:** Menu intuitivo, organizado e fácil de navegar.
 - 🔄 **Auto-Update:** Sempre atualizado automaticamente através do Loadstring principal.
 
 ---
 
 ## 🔗 Links Úteis
 
-- 📂 **Repositório:** [github.com/hzsScripts/HzsHub](https://github.com/hzsScripts/HzsHub/)
+- 📂 **Repositório Oficial:** [github.com/hzsScripts/HzsHub](https://github.com/hzsScripts/HzsHub/)
 - 💬 **Comunidade no Discord:** [Entrar no Servidor](https://discord.gg/AQTeDvDSw7)
 
 ---
 
 <div align="center">
 
-Desenvolvido por **Nzx** Equipe **Hzs Scripts** 💜
+Desenvolvido por **Nzx** • Equipe **Hzs Scripts** 💜
 
 </div>
