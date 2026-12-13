@@ -805,7 +805,6 @@ function Window:PlayIntro(intro, o)
 
 	local ring = new('Frame', {AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 40), Size = pos(64, 64), BackgroundColor3 = T.Text, BackgroundTransparency = .92, BorderSizePixel = 0}, box)
 	circle(ring); stroke(ring, .7)
-	local orbitDot = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Size = pos(7, 7), BackgroundColor3 = T.Text, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5}, screen)
 	local overlay
 	if intro.Overlay then
 		local size = intro.OverlaySize or 80
@@ -813,7 +812,6 @@ function Window:PlayIntro(intro, o)
 			ImageColor3 = intro.OverlayColor or Color3.new(1, 1, 1), ImageTransparency = 1, ScaleType = E.ScaleType.Fit, ZIndex = 6}, screen)
 		new('UIScale', {}, overlay)
 	end
-	circle(orbitDot)
 	local logo = img(ring, intro.Icon or (o and o.Icon) or 'sparkles', 30, T.Text, {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5)})
 	local title = label(box, intro.Title or self.TitleText, 22, T.Text, true, {Position = pos(0, 124), Size = UDim2.new(1, 0, 0, 28), TextXAlignment = E.TextXAlignment.Center, TextTransparency = 1})
 	local sub = label(box, intro.SubTitle or self.SubText, 11, T.Muted, false, {Position = pos(0, 152), Size = UDim2.new(1, 0, 0, 16), TextXAlignment = E.TextXAlignment.Center, TextTransparency = 1})
@@ -834,15 +832,9 @@ function Window:PlayIntro(intro, o)
 		task.delay(.15, function() tween(title, .4, {TextTransparency = 0}) end)
 		task.delay(.3, function() tween(sub, .4, {TextTransparency = 0}) end)
 		task.spawn(function()
-			local clock = 0
 			while introGui.Parent do
-				local dt = Run.RenderStepped:Wait()
-				clock += dt
-				local angle = math.rad((clock * 220) % 360)
+				Run.RenderStepped:Wait()
 				local center = ring.AbsolutePosition + ring.AbsoluteSize / 2 - screen.AbsolutePosition
-				local radius = ring.AbsoluteSize.X / 2 + 9
-				orbitDot.Position = UDim2.fromOffset(center.X + math.sin(angle) * radius, center.Y - math.cos(angle) * radius)
-				orbitDot.BackgroundTransparency = box.GroupTransparency
 				if overlay then
 					overlay.Position = UDim2.fromOffset(center.X, center.Y)
 					overlay.UIScale.Scale = sc.Scale
