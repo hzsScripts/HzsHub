@@ -807,12 +807,13 @@ function Window:PlayIntro(intro, o)
 	circle(ring); stroke(ring, .7)
 	local overlay
 	if intro.Overlay then
-		local size = intro.OverlaySize or 80
+		local size = intro.OverlaySize or 64
 		overlay = new('ImageLabel', {AnchorPoint = Vector2.new(.5, .5), Size = pos(size, size), BackgroundTransparency = 1, Image = iconId(intro.Overlay),
 			ImageColor3 = intro.OverlayColor or Color3.new(1, 1, 1), ImageTransparency = 1, ScaleType = E.ScaleType.Fit, ZIndex = 6}, screen)
 		new('UIScale', {}, overlay)
 	end
 	local logo = img(ring, intro.Icon or (o and o.Icon) or 'sparkles', 30, T.Text, {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5)})
+	if overlay then logo.Visible = false end
 	local title = label(box, intro.Title or self.TitleText, 22, T.Text, true, {Position = pos(0, 124), Size = UDim2.new(1, 0, 0, 28), TextXAlignment = E.TextXAlignment.Center, TextTransparency = 1})
 	local sub = label(box, intro.SubTitle or self.SubText, 11, T.Muted, false, {Position = pos(0, 152), Size = UDim2.new(1, 0, 0, 16), TextXAlignment = E.TextXAlignment.Center, TextTransparency = 1})
 	local track = new('Frame', {AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 184), Size = pos(180, 4), BackgroundColor3 = T.Off, BorderSizePixel = 0}, box)
