@@ -878,6 +878,253 @@ function Container:Progress(o)
 	return self:Finish(obj, c, o)
 end
 
+function Container:Textarea(o)
+	o = norm(o)
+	local altura = o.Height or 100
+	local topo = o.Desc and 46 or 34
+	local c = self:MakeCard(topo + altura + 10)
+	local t, d = head(c, o.Title or 'Texto', o.Desc, 0, 34)
+	local box = new('Frame', {Position = UDim2.new(0, 10, 0, topo), Size = UDim2.new(1, -20, 0, altura), BackgroundColor3 = T.Black, BackgroundTransparency = .3, BorderSizePixel = 0}, c)
+	round(box, 8); local st = stroke(box, .85)
+	local tb = new('TextBox', {Position = pos(9, 7), Size = UDim2.new(1, -18, 1, -14), BackgroundTransparency = 1, Text = tostring(o.Default or ''), PlaceholderText = o.Placeholder or 'Digite...',
+		PlaceholderColor3 = T.Muted, TextColor3 = T.Text, Font = T.Font, TextSize = 12, TextXAlignment = E.TextXAlignment.Left, TextYAlignment = E.TextYAlignment.Top,
+		MultiLine = true, TextWrapped = true, ClearTextOnFocus = false, ClipsDescendants = true}, box)
+	local obj = baseObj(t, d); obj.Value = tb.Text
+	if o.MaxLength then
+		tb:GetPropertyChangedSignal('Text'):Connect(function()
+			if #tb.Text > o.MaxLength then tb.Text = tb.Text:sub(1, o.MaxLength) end
+		end)
+	end
+	tb.Focused:Connect(function()
+		if not self:Gate(o) then tb:ReleaseFocus(); return end
+		tween(st, .2, {Transparency = .35}); tween(box, .2, {BackgroundTransparency = .1})
+	end)
+	tb.FocusLost:Connect(function()
+		tween(st, .2, {Transparency = .85}); tween(box, .2, {BackgroundTransparency = .3})
+		if o.Premium and not self.Window.PremiumActive then return end
+		obj.Value = tb.Text
+		safe(o.Callback, tb.Text)
+	end)
+	function obj:Set(v, silent) tb.Text = tostring(v or ''); obj.Value = tb.Text; if not silent then safe(o.Callback, obj.Value) end end
+	function obj:Get() return obj.Value end
+	return self:Finish(obj, c, o)
+end
+
+function Container:Segmented(o)
+	o = norm(o)
+	local valores = o.Values or {}
+	local h = o.Desc and 86 or 72
+	local c = self:MakeCard(h)
+	local t, d = head(c, o.Title or 'Modo', o.Desc, 0, 34)
+	local bar = new('Frame', {Position = UDim2.new(0, 10, 1, -40), Size = UDim2.new(1, -20, 0, 30), BackgroundColor3 = T.Black, BackgroundTransparency = .3, BorderSizePixel = 0}, c)
+	round(bar, 8); stroke(bar, .88)
+	local pill = new('Frame', {Position = UDim2.new(0, 3, 0, 3), Size = UDim2.new(1 / math.max(#valores, 1), -6, 1, -6), BackgroundColor3 = T.Text, BorderSizePixel = 0}, bar)
+	round(pill, 6)
+	local botoes = {}
+	local obj = baseObj(t, d)
+	local function indice(v)
+		for i, x in ipairs(valores) do if x == v then return i end end
+		return nil
+	end
+	local function render(rapido)
+		local n = math.max(#valores, 1)
+		local i = indice(obj.Value) or 1
+		pill.Size = UDim2.new(1 / n, -6, 1, -6)
+		tween(pill, rapido and 0 or .3, {Position = UDim2.new((i - 1) / n, 3, 0, 3)})
+		for j, b in ipairs(botoes) do tween(b, rapido and 0 or .2, {TextColor3 = j == i and T.Black or T.Muted}) end
+	end
+	local function montar()
+		for _, b in ipairs(botoes) do b:Destroy() end
+		botoes = {}
+		local n = math.max(#valores, 1)
+		for i, v in ipairs(valores) do
+			local b = new('TextButton', {Position = UDim2.new((i - 1) / n, 0, 0, 0), Size = UDim2.new(1 / n, 0, 1, 0), BackgroundTransparency = 1, Text = tostring(v),
+				Font = T.Bold, TextSize = 11, TextColor3 = T.Muted, AutoButtonColor = false, ZIndex = 2, TextTruncate = E.TextTruncate.AtEnd}, bar)
+			b.Activated:Connect(function() if self:Gate(o) then obj:Set(v) end end)
+			botoes[i] = b
+		end
+	end
+	function obj:Set(v, silent)
+		if not indice(v) then return end
+		local mudou = obj.Value ~= v
+		obj.Value = v
+		render()
+		if mudou and not silent then safe(o.Callback, v) end
+	end
+	function obj:Get() return obj.Value end
+	function obj:SetValues(lista, manter)
+		valores = lista or {}
+		montar()
+		if not (manter and indice(obj.Value)) then obj.Value = valores[1] end
+		render(true)
+	end
+	montar()
+	obj.Value = indice(o.Default) and o.Default or valores[1]
+	render(true)
+	return self:Finish(obj, c, o)
+end
+
+function Container:Stepper(o)
+	o = norm(o)
+	local min, max, passo = o.Min or 0, o.Max or 100, o.Step or 1
+	local h = o.Desc and 52 or 40
+	local c = self:MakeCard(h)
+	local t, d = head(c, o.Title or 'Quantidade', o.Desc, 124, h)
+	local box = new('Frame', {AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -10, .5, 0), Size = pos(112, 28), BackgroundColor3 = T.Black, BackgroundTransparency = .3, BorderSizePixel = 0}, c)
+	round(box, 8); stroke(box, .85)
+	local function botao(txt, direita)
+		local b = new('TextButton', {AnchorPoint = Vector2.new(direita and 1 or 0, 0), Position = direita and UDim2.new(1, 0, 0, 0) or pos(0, 0), Size = pos(28, 28),
+			BackgroundColor3 = T.Text, BackgroundTransparency = 1, Text = txt, Font = T.Bold, TextSize = 16, TextColor3 = T.Text, AutoButtonColor = false, ZIndex = 2}, box)
+		round(b, 8)
+		b.InputBegan:Connect(function(i) if isClick(i) then tween(b, .15, {BackgroundTransparency = .9}) end end)
+		b.InputEnded:Connect(function() tween(b, .25, {BackgroundTransparency = 1}) end)
+		return b
+	end
+	local menos = botao('-', false)
+	local mais = botao('+', true)
+	local val = new('TextBox', {Position = pos(28, 0), Size = UDim2.new(1, -56, 1, 0), BackgroundTransparency = 1, Text = '', Font = T.Bold, TextSize = 12, TextColor3 = T.Text,
+		ClearTextOnFocus = false, TextXAlignment = E.TextXAlignment.Center}, box)
+	local casas = passo < 1 and math.max(0, math.ceil(-math.log10(passo))) or 0
+	local obj = baseObj(t, d)
+	local function texto(v) return string.format('%.' .. casas .. 'f', v) .. (o.Suffix or '') end
+	function obj:Set(v, silent)
+		v = tonumber(v) or obj.Value or min
+		v = math.clamp(math.floor((v - min) / passo + .5) * passo + min, min, max)
+		local mudou = v ~= obj.Value
+		obj.Value = v
+		val.Text = texto(v)
+		if mudou and not silent then safe(o.Callback, v) end
+	end
+	function obj:Get() return obj.Value end
+	function obj:SetRange(a, b) min, max = a or min, b or max; obj:Set(obj.Value, true) end
+	local function repetir(delta)
+		if not self:Gate(o) then return end
+		obj:Set(obj.Value + delta)
+	end
+	local segurando = 0
+	for _, par in ipairs({{menos, -passo}, {mais, passo}}) do
+		local b, delta = par[1], par[2]
+		b.Activated:Connect(function() repetir(delta) end)
+		b.InputBegan:Connect(function(i)
+			if not isClick(i) then return end
+			segurando += 1
+			local meu = segurando
+			task.delay(.45, function()
+				while segurando == meu do
+					repetir(delta)
+					task.wait(.07)
+				end
+			end)
+		end)
+		b.InputEnded:Connect(function() segurando += 1 end)
+	end
+	val.Focused:Connect(function() if not self:Gate(o) then val:ReleaseFocus() end end)
+	val.FocusLost:Connect(function()
+		local limpo = (val.Text:gsub('[^%d%.%-]', ''))
+		obj:Set(tonumber(limpo) or obj.Value)
+		val.Text = texto(obj.Value)
+	end)
+	obj:Set(o.Default or min, true)
+	return self:Finish(obj, c, o)
+end
+
+local TIPOS_ALERTA = {
+	Info = {'info', Color3.fromRGB(90, 160, 255)},
+	Success = {'circlecheck', T.Good},
+	Warning = {'info', T.Mid},
+	Error = {'x', T.Bad},
+}
+function Container:Alert(o)
+	o = norm(o)
+	local tipo = TIPOS_ALERTA[o.Type or 'Info'] or TIPOS_ALERTA.Info
+	local cor = o.Color or tipo[2]
+	local c = self:MakeCard(0, true)
+	local barra = new('Frame', {Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = cor, BorderSizePixel = 0}, c)
+	local fundo = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = cor, BackgroundTransparency = .9, BorderSizePixel = 0, ZIndex = 0}, c)
+	round(fundo, 12)
+	local corpo = new('Frame', {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = E.AutomaticSize.Y, BackgroundTransparency = 1}, c)
+	pad(corpo, 14, 12, 10, 10)
+	local icone = img(corpo, o.Icon or tipo[1], 16, cor, {Position = pos(0, 1)})
+	local t = label(corpo, o.Title or '', 13, cor, true, {Position = pos(24, 0), Size = UDim2.new(1, -24, 0, 18)})
+	local d = label(corpo, o.Content or o.Desc or '', 11, T.Text, false, {Position = pos(24, 20), Size = UDim2.new(1, -24, 0, 0), AutomaticSize = E.AutomaticSize.Y,
+		TextWrapped = true, TextTruncate = E.TextTruncate.None, TextYAlignment = E.TextYAlignment.Top})
+	local obj = baseObj(t, d)
+	function obj:SetContent(s) d.Text = s end
+	function obj:SetType(nome)
+		local tp = TIPOS_ALERTA[nome] or TIPOS_ALERTA.Info
+		local nova = tp[2]
+		barra.BackgroundColor3 = nova; fundo.BackgroundColor3 = nova; t.TextColor3 = nova
+		icone.ImageColor3 = nova; icone.Image = iconId(tp[1])
+	end
+	return self:Finish(obj, c, o)
+end
+
+function Container:Stats(o)
+	o = norm(o)
+	local itens = o.Items or o
+	local n = math.max(#itens, 1)
+	local c = self:MakeCard(66)
+	local linha = new('Frame', {Position = pos(6, 6), Size = UDim2.new(1, -12, 1, -12), BackgroundTransparency = 1}, c)
+	new('UIGridLayout', {CellSize = UDim2.new(1 / n, -6 * (n - 1) / n, 1, 0), CellPadding = pos(6, 0), SortOrder = E.SortOrder.LayoutOrder}, linha)
+	local valores, rotulos = {}, {}
+	local titulos = {}
+	local function formatar(v)
+		if o.Format then local ok, r = pcall(o.Format, v); if ok and r ~= nil then return tostring(r) end end
+		return tostring(v)
+	end
+	for i, it in ipairs(itens) do
+		local cel = new('Frame', {BackgroundColor3 = T.Black, BackgroundTransparency = .55, BorderSizePixel = 0, LayoutOrder = i}, linha)
+		round(cel, 8)
+		local tx = 8
+		if it.Icon then img(cel, it.Icon, 13, T.Muted, {Position = pos(8, 7)}); tx = 25 end
+		label(cel, it.Title or '', 10, T.Muted, true, {Position = pos(tx, 5), Size = UDim2.new(1, -(tx + 6), 0, 16)})
+		rotulos[it.Title] = label(cel, formatar(it.Value or 0), 16, T.Text, true, {Position = pos(8, 24), Size = UDim2.new(1, -16, 0, 22)})
+		valores[it.Title] = it.Value or 0
+		table.insert(titulos, tostring(it.Title))
+	end
+	local obj = {}
+	function obj:Set(nome, v)
+		if not rotulos[nome] then return end
+		valores[nome] = v
+		rotulos[nome].Text = formatar(v)
+	end
+	function obj:Get(nome) return valores[nome] end
+	return self:Finish(obj, c, {Title = table.concat(titulos, ' '), Flag = o.Flag})
+end
+
+function Container:Collapsible(o)
+	o = norm(o)
+	local c = self:MakeCard(42)
+	local t, d = head(c, o.Title or 'Avançado', o.Desc, 40, 42)
+	local seta = img(c, 'next', 14, T.Muted, {AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -14, 0, 21)})
+	local hit = hitbox(c, 42); hover(c, hit)
+	local dentro = new('Frame', {Position = pos(8, 44), Size = UDim2.new(1, -16, 0, 0), AutomaticSize = E.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false}, c)
+	vlist(dentro, 8); pad(dentro, 0, 0, 0, 8)
+	local filho = newContainer(self.Window, dentro)
+	if self.Entries and self.Entries[c] then self.Entries[c].Child = filho end
+	filho.Opened = false
+	function filho:SetOpened(v)
+		filho.Opened = v and true or false
+		dentro.Visible = filho.Opened
+		c.AutomaticSize = filho.Opened and E.AutomaticSize.Y or E.AutomaticSize.None
+		c.Size = UDim2.new(1, 0, 0, 42)
+		tween(seta, .25, {Rotation = filho.Opened and 90 or 0})
+		if filho.Opened then filho:Replay() end
+		safe(o.Callback, filho.Opened)
+	end
+	function filho:Toggle() filho:SetOpened(not filho.Opened) end
+	function filho:SetTitle(s) t.Text = s end
+	function filho:SetDesc(s) if d then d.Text = s end end
+	hit.Activated:Connect(function() if self:Gate(o) then filho:Toggle() end end)
+	if o.Opened then
+		filho.Opened = true
+		dentro.Visible = true
+		c.AutomaticSize = E.AutomaticSize.Y
+		seta.Rotation = 90
+	end
+	return self:Finish(filho, c, o)
+end
+
 function Container:Image(o)
 	o = norm(o)
 	local h = o.Height or 140
