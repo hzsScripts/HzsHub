@@ -526,6 +526,102 @@ function Container:Colorpicker(o)
 	return self:Finish(obj, c, o)
 end
 
+function Container:ItemPreview(o)
+	o = norm(o)
+	local size = o.ImageSize or 76
+	local h = size + 20
+	local c = self:MakeCard(h)
+	local box = new('Frame', {Position = pos(10, 10), Size = pos(size, size), BackgroundColor3 = T.Text, BackgroundTransparency = .95, BorderSizePixel = 0, ClipsDescendants = true}, c)
+	round(box, 10); stroke(box, .86)
+	local tx = size + 22
+	local t = label(c, o.Title or 'Item', 14, T.Text, true, {Position = pos(tx, 12), Size = UDim2.new(1, -(tx + 12), 0, 18)})
+	local d = label(c, o.Desc or '', 11, T.Muted, false, {Position = pos(tx, 32), Size = UDim2.new(1, -(tx + 12), 0, h - 62), TextWrapped = true,
+		TextTruncate = E.TextTruncate.AtEnd, TextYAlignment = E.TextYAlignment.Top})
+	local tag = new('Frame', {Position = pos(tx, h - 30), Size = pos(0, 18), AutomaticSize = E.AutomaticSize.X, BackgroundColor3 = T.Text, BackgroundTransparency = 0, BorderSizePixel = 0,
+		Visible = o.Tag ~= nil}, c)
+	round(tag, 9); pad(tag, 8, 8, 0, 0)
+	local tagLabel = label(tag, o.Tag and tostring(o.Tag) or '', 9, T.Black, true, {Size = UDim2.new(0, 0, 1, 0), AutomaticSize = E.AutomaticSize.X, TextTruncate = E.TextTruncate.None})
+
+	local obj = baseObj(t, d)
+	obj.Rotate = o.Rotate == true
+	obj.Speed = o.Speed or 45
+	local angle = 0
+	local image, viewport, camera, center, dist, height
+
+	local function clearVisual()
+		if image then image:Destroy(); image = nil end
+		if viewport then viewport:Destroy(); viewport = nil; camera = nil end
+	end
+	function obj:SetImage(src)
+		clearVisual()
+		image = new('ImageLabel', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(.82, .82), BackgroundTransparency = 1,
+			Image = iconId(src), ScaleType = E.ScaleType.Fit, ImageTransparency = 1}, box)
+		tween(image, .35, {ImageTransparency = 0})
+	end
+	function obj:SetModel(model)
+		clearVisual()
+		if typeof(model) ~= 'Instance' then return end
+		local ok, copy = pcall(function()
+			local archivable = model.Archivable
+			model.Archivable = true
+			local cl = model:Clone()
+			model.Archivable = archivable
+			return cl
+		end)
+		if not ok or not copy then return end
+		viewport = new('ViewportFrame', {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(200, 200, 200),
+			LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-1, -1, -1)}, box)
+		local world = copy
+		if not copy:IsA('Model') then
+			world = Instance.new('Model'); copy.Parent = world
+		end
+		for i, part in ipairs(world:GetDescendants()) do
+			if part:IsA('BasePart') then part.Anchored = true end
+			if part:IsA('Script') or part:IsA('LocalScript') then part:Destroy() end
+		end
+		world.Parent = viewport
+		local cf, ext = world:GetBoundingBox()
+		center = cf.Position
+		dist = math.max(ext.Magnitude, 1) * (o.Zoom or .95)
+		height = ext.Y * .15
+		camera = new('Camera', {FieldOfView = 40}, viewport)
+		viewport.CurrentCamera = camera
+		angle = math.rad(o.Angle or 30)
+		camera.CFrame = CFrame.lookAt(center + Vector3.new(math.sin(angle) * dist, height, math.cos(angle) * dist), center)
+	end
+	function obj:SetRotate(v) obj.Rotate = v and true or false end
+	function obj:SetSpeed(n) obj.Speed = n end
+	function obj:SetTag(s)
+		tag.Visible = s ~= nil and s ~= ''
+		tagLabel.Text = s and tostring(s) or ''
+	end
+
+	if o.Model then obj:SetModel(o.Model) else obj:SetImage(o.Image or 'image') end
+
+	local window = self.Window
+	local page = self.Holder
+	table.insert(window.Tickers, function(dt)
+		if not obj.Rotate or not c.Parent or not c.Visible or not window.Visible then return end
+		if page:IsA('GuiObject') and not page.Visible then return end
+		angle += math.rad(obj.Speed) * dt
+		if image then
+			image.Rotation = math.deg(angle) % 360
+		elseif camera and center then
+			camera.CFrame = CFrame.lookAt(center + Vector3.new(math.sin(angle) * dist, height, math.cos(angle) * dist), center)
+		end
+	end)
+
+	if o.Callback then
+		local hit = hitbox(c); hover(c, hit)
+		hit.Activated:Connect(function(input)
+			ripple(c, input)
+			if not self:Gate(o) then return end
+			safe(o.Callback)
+		end)
+	end
+	return self:Finish(obj, c, o)
+end
+
 local Window = {}
 
 function Window:Bind(signal, fn) local c = signal:Connect(fn); table.insert(self.Conns, c); return c end
