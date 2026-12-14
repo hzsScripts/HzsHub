@@ -632,7 +632,10 @@ end
 
 function Container:PreviewSection(o)
 	o = norm(o)
-	local columns = o.Columns or 3
+	local fixed = type(o.Columns) == 'number'
+	local columns = fixed and o.Columns or 3
+	local minWidth = o.MinWidth or 120
+	local maxColumns = o.MaxColumns or 4
 	local wrap = new('Frame', {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = E.AutomaticSize.Y, BackgroundTransparency = 1}, self.Holder)
 	vlist(wrap, 6)
 	local title
@@ -649,10 +652,25 @@ function Container:PreviewSection(o)
 	section.CellHeight = o.CellHeight or 150
 	section.Holder = gridFrame
 	function section:SetTitle(s) if title then title.Text = s:upper() end end
-	function section:SetColumns(n)
+	local function apply(n)
+		if n == columns and layout.CellSize.Y.Offset == section.CellHeight then return end
 		columns = n
 		layout.CellSize = UDim2.new(1 / n, -8 * (n - 1) / n, 0, section.CellHeight)
 	end
+	local function autoFit()
+		if fixed then return end
+		local scale = math.max(self.Window.Fit.Scale, .01)
+		local width = gridFrame.AbsoluteSize.X / scale
+		if width < 1 then return end
+		apply(math.clamp(math.floor((width + 8) / (minWidth + 8)), 1, maxColumns))
+	end
+	function section:SetColumns(n)
+		if n == nil or n == 'Auto' then fixed = false; autoFit(); return end
+		fixed = true
+		apply(n)
+	end
+	gridFrame:GetPropertyChangedSignal('AbsoluteSize'):Connect(autoFit)
+	task.defer(autoFit)
 	return self:Finish(section, wrap, o)
 end
 
