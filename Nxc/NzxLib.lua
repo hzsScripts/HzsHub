@@ -644,7 +644,7 @@ function Container:PreviewSection(o)
 		title = label(top, o.Title:upper(), 10, T.Muted, true, {Position = pos(4, 4), Size = UDim2.new(1, -8, 0, 14)})
 	end
 	local gridFrame = new('Frame', {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = E.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2}, wrap)
-	local layout = new('UIGridLayout', {CellSize = UDim2.new(1 / columns, -8 * (columns - 1) / columns, 0, o.CellHeight or 150), CellPadding = UDim2.fromOffset(8, 8),
+	local layout = new('UIGridLayout', {CellSize = UDim2.new(1 / columns, -8 * (columns - 1) / columns - 1, 0, o.CellHeight or 150), CellPadding = UDim2.fromOffset(8, 8), FillDirectionMaxCells = columns,
 		SortOrder = E.SortOrder.LayoutOrder}, gridFrame)
 	self:AddItem(wrap, 1)
 	local section = newContainer(self.Window, gridFrame)
@@ -655,7 +655,7 @@ function Container:PreviewSection(o)
 	local function apply(n)
 		if n == columns and layout.CellSize.Y.Offset == section.CellHeight then return end
 		columns = n
-		layout.CellSize = UDim2.new(1 / n, -8 * (n - 1) / n, 0, section.CellHeight)
+		layout.CellSize = UDim2.new(1 / n, -8 * (n - 1) / n - 1, 0, section.CellHeight); layout.FillDirectionMaxCells = n
 	end
 	local function autoFit()
 		if fixed then return end
