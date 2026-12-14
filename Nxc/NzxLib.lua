@@ -1024,6 +1024,9 @@ function NzxLib:CreateWindow(o)
 	local bgStroke = stroke(bg, .78)
 	new('UIGradient', {Rotation = 90, Transparency = NumberSequence.new(0, .7)}, bgStroke)
 	new('UIGradient', {Rotation = 125, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(80, 80, 80))}, bg)
+	P.BgImage = new('ImageLabel', {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = o.Background and iconId(o.Background) or '',
+		ImageTransparency = o.BackgroundTransparency or .55, ScaleType = E.ScaleType.Crop, Visible = o.Background ~= nil}, bg)
+	round(P.BgImage, 16)
 	new('ImageLabel', {Name = 'NzxShine', Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = 'rbxassetid://131126436897551', ImageTransparency = .93,
 		ScaleType = E.ScaleType.Slice, SliceCenter = Rect.new(512, 512, 512, 512), SliceScale = 16 / 310}, bg)
 	self.Holder, self.Win, self.Zoom, self.Fit = holder, win, zoom, fit
@@ -1477,6 +1480,12 @@ function Window:SetTitle(s) self.TitleText = s; self.Parts.Title.Text = s; self.
 function Window:SetSubTitle(s) self.SubText = s; self.Parts.Sub.Text = s end
 function Window:SetSize(w, h) self.W, self.H = w, h; self.Holder.Size = pos(w, h) end
 function Window:SetScale(s) self.ScaleValue = s end
+function Window:SetBackground(image, transparency)
+	local b = self.Parts.BgImage
+	b.Visible = image ~= nil and image ~= ''
+	b.Image = b.Visible and iconId(image) or ''
+	if transparency then b.ImageTransparency = transparency end
+end
 function Window:SetLite(v)
 	Lite = v and true or false
 	self.Lite = Lite
