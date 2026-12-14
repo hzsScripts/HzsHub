@@ -1039,11 +1039,10 @@ function Container:Alert(o)
 	local tipo = TIPOS_ALERTA[o.Type or 'Info'] or TIPOS_ALERTA.Info
 	local cor = o.Color or tipo[2]
 	local c = self:MakeCard(0, true)
-	local barra = new('Frame', {Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = cor, BorderSizePixel = 0}, c)
 	local fundo = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = cor, BackgroundTransparency = .9, BorderSizePixel = 0, ZIndex = 0}, c)
 	round(fundo, 12)
 	local corpo = new('Frame', {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = E.AutomaticSize.Y, BackgroundTransparency = 1}, c)
-	pad(corpo, 14, 12, 10, 10)
+	pad(corpo, 12, 12, 10, 10)
 	local icone = img(corpo, o.Icon or tipo[1], 16, cor, {Position = pos(0, 1)})
 	local t = label(corpo, o.Title or '', 13, cor, true, {Position = pos(24, 0), Size = UDim2.new(1, -24, 0, 18)})
 	local d = label(corpo, o.Content or o.Desc or '', 11, T.Text, false, {Position = pos(24, 20), Size = UDim2.new(1, -24, 0, 0), AutomaticSize = E.AutomaticSize.Y,
@@ -1053,7 +1052,7 @@ function Container:Alert(o)
 	function obj:SetType(nome)
 		local tp = TIPOS_ALERTA[nome] or TIPOS_ALERTA.Info
 		local nova = tp[2]
-		barra.BackgroundColor3 = nova; fundo.BackgroundColor3 = nova; t.TextColor3 = nova
+		fundo.BackgroundColor3 = nova; t.TextColor3 = nova
 		icone.ImageColor3 = nova; icone.Image = iconId(tp[1])
 	end
 	return self:Finish(obj, c, o)
