@@ -528,18 +528,25 @@ end
 
 function Container:ItemPreview(o)
 	o = norm(o)
-	local size = o.ImageSize or 76
-	local h = size + 20
+	local grid = self.Grid
+	local size = o.ImageSize or (grid and 64 or 76)
+	local h = grid and self.CellHeight or size + 20
 	local c = self:MakeCard(h)
 	local box = new('Frame', {Position = pos(10, 10), Size = pos(size, size), BackgroundColor3 = T.Text, BackgroundTransparency = .95, BorderSizePixel = 0, ClipsDescendants = true}, c)
 	round(box, 10); stroke(box, .86)
+	if grid then box.AnchorPoint = Vector2.new(.5, 0); box.Position = UDim2.new(.5, 0, 0, 8) end
 	local tx = size + 22
 	local t = label(c, o.Title or 'Item', 14, T.Text, true, {Position = pos(tx, 12), Size = UDim2.new(1, -(tx + 12), 0, 18)})
 	local d = label(c, o.Desc or '', 11, T.Muted, false, {Position = pos(tx, 32), Size = UDim2.new(1, -(tx + 12), 0, h - 62), TextWrapped = true,
 		TextTruncate = E.TextTruncate.AtEnd, TextYAlignment = E.TextYAlignment.Top})
+	if grid then
+		t.Position = pos(8, size + 14); t.Size = UDim2.new(1, -16, 0, 16); t.TextSize = 12; t.TextXAlignment = E.TextXAlignment.Center
+		d.Position = pos(8, size + 31); d.Size = UDim2.new(1, -16, 0, math.max(h - size - 59, 12)); d.TextSize = 10; d.TextXAlignment = E.TextXAlignment.Center
+	end
 	local tag = new('Frame', {Position = pos(tx, h - 30), Size = pos(0, 18), AutomaticSize = E.AutomaticSize.X, BackgroundColor3 = T.Text, BackgroundTransparency = 0, BorderSizePixel = 0,
 		Visible = o.Tag ~= nil}, c)
 	round(tag, 9); pad(tag, 8, 8, 0, 0)
+	if grid then tag.AnchorPoint = Vector2.new(.5, 1); tag.Position = UDim2.new(.5, 0, 1, -8) end
 	local tagLabel = label(tag, o.Tag and tostring(o.Tag) or '', 9, T.Black, true, {Size = UDim2.new(0, 0, 1, 0), AutomaticSize = E.AutomaticSize.X, TextTruncate = E.TextTruncate.None})
 
 	local obj = baseObj(t, d)
@@ -620,6 +627,32 @@ function Container:ItemPreview(o)
 		end)
 	end
 	return self:Finish(obj, c, o)
+end
+
+function Container:PreviewSection(o)
+	o = norm(o)
+	local columns = o.Columns or 3
+	local wrap = new('Frame', {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = E.AutomaticSize.Y, BackgroundTransparency = 1}, self.Holder)
+	vlist(wrap, 6)
+	local title
+	if o.Title then
+		local top = new('Frame', {Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, LayoutOrder = 1}, wrap)
+		title = label(top, o.Title:upper(), 10, T.Muted, true, {Position = pos(4, 4), Size = UDim2.new(1, -8, 0, 14)})
+	end
+	local gridFrame = new('Frame', {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = E.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2}, wrap)
+	local layout = new('UIGridLayout', {CellSize = UDim2.new(1 / columns, -8 * (columns - 1) / columns, 0, o.CellHeight or 150), CellPadding = UDim2.fromOffset(8, 8),
+		SortOrder = E.SortOrder.LayoutOrder}, gridFrame)
+	self:AddItem(wrap, 1)
+	local section = newContainer(self.Window, gridFrame)
+	section.Grid = true
+	section.CellHeight = o.CellHeight or 150
+	section.Holder = gridFrame
+	function section:SetTitle(s) if title then title.Text = s:upper() end end
+	function section:SetColumns(n)
+		columns = n
+		layout.CellSize = UDim2.new(1 / n, -8 * (n - 1) / n, 0, section.CellHeight)
+	end
+	return self:Finish(section, wrap, o)
 end
 
 local Window = {}
