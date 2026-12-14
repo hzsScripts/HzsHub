@@ -606,10 +606,11 @@ function Container:ItemPreview(o)
 	if o.Model then obj:SetModel(o.Model) else obj:SetImage(o.Image or 'image') end
 
 	local window = self.Window
-	local page = self.Holder
+	local page
 	table.insert(window.Tickers, function(dt)
 		if not obj.Rotate or not c.Parent or not c.Visible or not window.Visible then return end
-		if page:IsA('GuiObject') and not page.Visible then return end
+		page = page or c:FindFirstAncestorOfClass('ScrollingFrame')
+		if page and not page.Visible then return end
 		angle += math.rad(obj.Speed) * dt
 		if image then
 			image.Rotation = math.deg(angle) % 360
@@ -686,7 +687,7 @@ function NzxLib:CreateWindow(o)
 
 	local holder = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = pos(self.W, self.H), BackgroundTransparency = 1}, root)
 	local fit = new('UIScale', {}, holder)
-	local win = new('CanvasGroup', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1}, holder)
+	local win = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true}, holder)
 	round(win, 16)
 	local zoom = new('UIScale', {Scale = .88}, win)
 	local bg = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Bg, BackgroundTransparency = .04, BorderSizePixel = 0}, win); round(bg, 16)
@@ -767,6 +768,7 @@ function NzxLib:CreateWindow(o)
 	self.Settings.Empty = label(spScroll, 'Nenhuma configuração adicionada ainda.', 11, T.Muted, false, {Size = UDim2.new(1, 0, 0, 60), TextXAlignment = E.TextXAlignment.Center, LayoutOrder = 0})
 
 	P.Offline = new('Frame', {Position = pos(0, 59), Size = UDim2.new(1, 0, 1, -59), BackgroundColor3 = T.Bg, BackgroundTransparency = .03, BorderSizePixel = 0, ZIndex = 25, Visible = false}, win)
+	round(P.Offline, 16)
 	new('TextButton', {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = '', AutoButtonColor = false}, P.Offline)
 	img(P.Offline, 'activity', 30, T.Bad, {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, .5, -40)})
 	label(P.Offline, 'Sistema offline', 18, T.Text, true, {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, .5, -8), Size = UDim2.new(.8, 0, 0, 24), TextXAlignment = E.TextXAlignment.Center})
@@ -898,7 +900,7 @@ function NzxLib:CreateWindow(o)
 		end
 		for i, f in ipairs(self.Tickers) do f(dt, self.Clock) end
 		self.Acc += dt
-		if self.Acc >= .5 then self.Acc = 0; for i, f in ipairs(self.Slow) do f() end end
+		if self.Acc >= 1 then self.Acc = 0; for i, f in ipairs(self.Slow) do f() end end
 	end)
 
 	self:ApplyFeatures()
@@ -908,7 +910,7 @@ function NzxLib:CreateWindow(o)
 	if type(intro) == 'table' and intro.Enabled ~= false then
 		self:PlayIntro(intro, o)
 	else
-		tween(win, .4, {GroupTransparency = 0}); tween(zoom, .5, {Scale = 1}, E.EasingStyle.Quint)
+		tween(zoom, .5, {Scale = 1}, E.EasingStyle.Quint)
 	end
 	return self
 end
@@ -996,8 +998,8 @@ function Window:PlayIntro(intro, o)
 		self:ApplyFeatures()
 		if self.Visible then
 			self.Holder.Visible = true
-			self.Win.GroupTransparency = 1; self.Zoom.Scale = .94
-			tween(self.Win, .4, {GroupTransparency = 0}); tween(self.Zoom, .5, {Scale = 1}, E.EasingStyle.Quint)
+			self.Zoom.Scale = .94
+			tween(self.Zoom, .5, {Scale = 1}, E.EasingStyle.Quint)
 			if self.Current then self.Current:Replay() end
 		end
 		task.wait(.15)
@@ -1054,7 +1056,6 @@ function Window:Tab(o, group)
 	local btn = new('TextButton', {Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = T.Text, BackgroundTransparency = 1, Text = '', AutoButtonColor = false,
 		LayoutOrder = order, Visible = o.Visible ~= false}, group and group.List or self.TabList)
 	round(btn, 9)
-	local bar = new('Frame', {AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 0, .5, 0), Size = pos(3, 0), BackgroundColor3 = T.Text, BorderSizePixel = 0}, btn); round(bar, 2)
 	local ic = img(btn, o.Icon or 'sparkles', 16, T.Muted, {Position = pos(12, 9)})
 	local tl = label(btn, o.Title or 'Tab', 12, T.Muted, true, {Position = pos(36, 0), Size = UDim2.new(1, -42, 1, 0), TextTransparency = 1})
 	tween(tl, .4, {TextTransparency = 0})
@@ -1062,7 +1063,7 @@ function Window:Tab(o, group)
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = E.AutomaticSize.Y, ScrollingDirection = E.ScrollingDirection.Y, Visible = false}, self.Content)
 	vlist(page, 8); pad(page, 2, 10, 2, 10)
 	local tab = newContainer(self, page)
-	tab.TabButton, tab.Bar, tab.Icon, tab.Label, tab.Page, tab.Title = btn, bar, ic, tl, page, o.Title
+	tab.TabButton, tab.Icon, tab.Label, tab.Page, tab.Title = btn, ic, tl, page, o.Title
 	btn.MouseEnter:Connect(function() if self.Current ~= tab then tween(btn, .2, {BackgroundTransparency = .96}) end end)
 	btn.MouseLeave:Connect(function() if self.Current ~= tab then tween(btn, .2, {BackgroundTransparency = 1}) end end)
 	btn.Activated:Connect(function() self:SelectTab(tab) end)
@@ -1126,7 +1127,6 @@ function Window:SelectTab(tab)
 	for i, t in ipairs(self.Tabs) do
 		local on = t == tab
 		tween(t.TabButton, .25, {BackgroundTransparency = on and .9 or 1})
-		tween(t.Bar, .3, {Size = pos(3, on and 16 or 0)})
 		tween(t.Icon, .25, {ImageColor3 = on and T.Text or T.Muted})
 		tween(t.Label, .25, {TextColor3 = on and T.Text or T.Muted})
 	end
@@ -1302,6 +1302,7 @@ end
 function Window:BuildKeyModal()
 	local kc = self.KeyConfig or {}
 	local ov = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Black, BackgroundTransparency = 1, ZIndex = 30, Visible = false}, self.Win)
+	round(ov, 16)
 	new('TextButton', {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = '', AutoButtonColor = false}, ov)
 	local card = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = pos(340, 214), BackgroundColor3 = T.Panel, BorderSizePixel = 0}, ov)
 	round(card, 14); stroke(card, .8)
@@ -1371,6 +1372,7 @@ function Window:Dialog(o)
 	if self.Dead then return end
 	if not self.Visible then self:SetVisible(true) end
 	local ov = new('Frame', {Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Black, BackgroundTransparency = 1, ZIndex = 35}, self.Win)
+	round(ov, 16)
 	new('TextButton', {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = '', AutoButtonColor = false}, ov)
 	local card = new('Frame', {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = pos(o.Width or 340, 0), AutomaticSize = E.AutomaticSize.Y,
 		BackgroundColor3 = T.Panel, BorderSizePixel = 0}, ov)
@@ -1434,17 +1436,14 @@ function Window:SetVisible(v)
 	if v then
 		self.Holder.Visible = true
 		self.Win.Position = UDim2.new(.5, 0, .5, 14)
-		self.Zoom.Scale = .94
-		self.Win.GroupTransparency = 1
+		self.Zoom.Scale = .9
 		tween(self.Win, .4, {Position = UDim2.fromScale(.5, .5)})
 		tween(self.Zoom, .4, {Scale = 1})
-		tween(self.Win, .25, {GroupTransparency = 0}, E.EasingStyle.Quad)
 		if self.Current then self.Current:Replay() end
 	else
 		if self.SettingsOpen then self:ToggleSettings(false) end
 		tween(self.Win, .22, {Position = UDim2.new(.5, 0, .5, 10)}, E.EasingStyle.Quad, E.EasingDirection.In)
-		tween(self.Zoom, .22, {Scale = .95}, E.EasingStyle.Quad, E.EasingDirection.In)
-		tween(self.Win, .2, {GroupTransparency = 1}, E.EasingStyle.Quad, E.EasingDirection.In)
+		tween(self.Zoom, .22, {Scale = .88}, E.EasingStyle.Quad, E.EasingDirection.In)
 		task.delay(.23, function()
 			if self.ToggleToken == token and not self.Dead then
 				self.Holder.Visible = false
@@ -1463,7 +1462,7 @@ function Window:Destroy(animated)
 	end
 	if animated then
 		self.Visible = false
-		tween(self.Win, .3, {GroupTransparency = 1}); tween(self.Zoom, .3, {Scale = .8}, E.EasingStyle.Quint, E.EasingDirection.In)
+		tween(self.Zoom, .3, {Scale = .8}, E.EasingStyle.Quint, E.EasingDirection.In)
 		tween(self.Parts.Pill, .3, {BackgroundTransparency = 1})
 		task.delay(.32, kill)
 	else kill() end
@@ -1536,7 +1535,7 @@ function Window:Dashboard(o)
 	table.insert(self.Tickers, function(dt, t)
 		proChip.Visible = self.PremiumActive
 		if not (self.Visible and tab.Page.Visible and mascotOn) then return end
-		if animated then ringStroke.Position = pos(66, 65 + math.sin(t * 2.4) * 3); mi.Rotation = math.sin(t * 1.5) * 3 end
+		if animated then ringStroke.Position = pos(66, 65 + math.sin(t * 2.4) * 3) end
 		if sprite then
 			local cols = sprite.Columns or 4; local fs = sprite.FrameSize or Vector2.new(192, 214)
 			local f = animated and math.floor(t * (sprite.FPS or 7)) % (sprite.Frames or 12) or 0
